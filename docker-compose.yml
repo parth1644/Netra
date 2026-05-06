@@ -1,0 +1,104 @@
+# ──────────────────────────────────────────────────────────────────────────────
+# docker-compose.yml — Netra full-stack orchestration
+#
+# Services
+# ────────
+#   mysql        — MySQL 8.0 database (port 3306)
+#   netra-ai     — Python FastAPI + YOLO26-Nano AI engine (port 8000)
+#   netra-backend — Spring Boot 3.x management backend (port 8080)
+#
+# Start everything:
+#   docker compose up --build
+#
+# NOTE: Place yolo26n.pt in ./VisionAid/ before starting.
+# ──────────────────────────────────────────────────────────────────────────────
+
+version: "3.9"
+
+services:
+
+  # ── MySQL 8.0 ────────────────────────────────────────────────────────────────
+  mysql:
+    image: mysql:8.0
+    container_name: netra-mysql
+    restart: unless-stopped
+    environment:
+      MYSQL_ROOT_PASSWORD: root_secret
+      MYSQL_DATABASE:      netra_db
+      MYSQL_USER:          netra_user
+      MYSQL_PASSWORD:      netra_pass
+    ports:
+      - "3306:3306"
+    volumes:
+      - mysql_data:/var/lib/mysql
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "localhost", "-u", "netra_user", "-pnetra_pass"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    networks:
+      - netra-net
+
+  # ── Python FastAPI AI Engine ──────────────────────────────────────────────────
+  netra-ai:
+    build:
+      context: ./VisionAid
+      dockerfile: Dockerfile.python
+    container_name: netra-ai
+    restart: on-failure
+    ports:
+      - "8000:8000"
+    volumes:
+      # Mount the model weights at runtime (keep them outside the image)
+      - ./VisionAid/yolo26n.pt:/app/yolo26n.pt:ro
+    environment:
+      - PYTHONUNBUFFERED=1
+    depends_on:
+      mysql:
+        condition: service_healthy
+    networks:
+      - netra-net
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:8000/health"]
+      interval: 15s
+      timeout: 5s
+      retries: 3
+      start_period: 30s
+
+  # ── Spring Boot Management Backend ───────────────────────────────────────────
+  netra-backend:
+    build:
+      context: ./visionaid-backend
+      dockerfile: Dockerfile
+    container_name: netra-backend
+    restart: on-failure
+    ports:
+      - "8080:8080"
+    environment:
+      # Override datasource to point at the mysql service name
+      SPRING_DATASOURCE_URL: >-
+        jdbc:mysql://mysql:3306/netra_db?createDatabaseIfNotExist=true
+        &useSSL=false&allowPublicKeyRetrieval=true&serverTimezone=UTC
+      SPRING_DATASOURCE_USERNAME: netra_user
+      SPRING_DATASOURCE_PASSWORD: netra_pass
+      # Netra AI engine reachable by Docker service name
+      NETRA_AI_BASE_URL: http://netra-ai:8000
+      # Override JWT secret via env for production security
+      NETRA_JWT_SECRET: ${NETRA_JWT_SECRET:-Netra$uper$ecretKey2026ChangeMeInProd!}
+    depends_on:
+      mysql:
+        condition: service_healthy
+      netra-ai:
+        condition: service_healthy
+    networks:
+      - netra-net
+
+# ── Named volumes ─────────────────────────────────────────────────────────────
+volumes:
+  mysql_data:
+    driver: local
+
+# ── Internal network ──────────────────────────────────────────────────────────
+networks:
+  netra-net:
+    driver: bridge

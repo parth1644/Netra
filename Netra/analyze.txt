@@ -1,0 +1,19 @@
+﻿Analyzing Netra...                                              
+
+   info - The 'if' statement could be replaced by a null-aware assignment - lib\providers\settings_provider.dart:26:5 - prefer_conditional_assignment
+  error - The constructor being called isn't a const constructor - lib\screens\analytics_screen.dart:38:19 - const_with_non_const
+   info - 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss - lib\screens\analytics_screen.dart:51:41 - deprecated_member_use
+   info - 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss - lib\screens\camera_screen.dart:73:46 - deprecated_member_use
+   info - 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss - lib\screens\camera_screen.dart:95:41 - deprecated_member_use
+  error - The constructor being called isn't a const constructor - lib\screens\camera_screen.dart:119:19 - const_with_non_const
+  error - The values in a const list literal must be constants - lib\screens\camera_screen.dart:119:19 - non_constant_list_element
+  error - The constructor being called isn't a const constructor - lib\screens\camera_screen.dart:123:19 - const_with_non_const
+  error - The values in a const list literal must be constants - lib\screens\camera_screen.dart:123:19 - non_constant_list_element
+  error - The constructor being called isn't a const constructor - lib\screens\camera_screen.dart:127:19 - const_with_non_const
+  error - The values in a const list literal must be constants - lib\screens\camera_screen.dart:127:19 - non_constant_list_element
+  error - The constructor being called isn't a const constructor - lib\screens\camera_screen.dart:131:19 - const_with_non_const
+  error - The values in a const list literal must be constants - lib\screens\camera_screen.dart:131:19 - non_constant_list_element
+  error - The constructor being called isn't a const constructor - lib\screens\history_screen.dart:72:16 - const_with_non_const
+warning - Unused import: '../models/user_settings.dart' - lib\screens\settings_screen.dart:4:8 - unused_import
+  error - The constructor being called isn't a const constructor - lib\screens\splash_screen.dart:44:19 - const_with_non_const
+
