@@ -47,7 +47,13 @@ public class SecurityConfig {
                 .csrf(AbstractHttpConfigurer::disable)
 
                 // Enable CORS using our bean below
-                .cors(cors -> cors.configurationSource(corsConfigurationSource()))
+                .cors(cors -> cors.configurationSource(request -> {
+                    var config = new CorsConfiguration();
+                    config.setAllowedOrigins(List.of("*"));
+                    config.setAllowedMethods(List.of("*"));
+                    config.setAllowedHeaders(List.of("*"));
+                    return config;
+                }))
 
                 // Stateless session — no HttpSession created or used
                 .sessionManagement(sm ->
@@ -60,7 +66,8 @@ public class SecurityConfig {
                                 "/",
                                 "/api/auth/register",
                                 "/api/health",
-                                "/actuator/health"
+                                "/actuator/health",
+                                "/api/detect/**"
                         ).permitAll()
                         // Everything else requires a valid JWT
                         .anyRequest().authenticated()

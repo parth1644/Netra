@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/foundation.dart';
 import 'package:provider/provider.dart';
 import 'package:go_router/go_router.dart';
 import 'package:camera/camera.dart';
@@ -49,6 +50,19 @@ class _CameraScreenState extends State<CameraScreen> with WidgetsBindingObserver
       backgroundColor: Colors.black,
       body: Consumer<DetectionProvider>(
         builder: (context, provider, child) {
+          if (provider.hasError) {
+            return Center(
+              child: Padding(
+                padding: const EdgeInsets.all(16.0),
+                child: Text(
+                  provider.errorMessage,
+                  style: const TextStyle(color: Colors.red, fontSize: 18),
+                  textAlign: TextAlign.center,
+                ),
+              ),
+            );
+          }
+          // Show spinner while camera initializes
           if (!provider.isReady) {
             return const Center(child: CircularProgressIndicator(color: Colors.amber));
           }
@@ -59,7 +73,35 @@ class _CameraScreenState extends State<CameraScreen> with WidgetsBindingObserver
           return Stack(
             fit: StackFit.expand,
             children: [
-              CameraPreview(provider.cameraController!),
+              // Use CameraPreview on all platforms (including Web)
+              if (provider.cameraController != null)
+                CameraPreview(provider.cameraController!)
+              else
+                Container(
+                  decoration: const BoxDecoration(
+                    gradient: LinearGradient(
+                      begin: Alignment.topCenter,
+                      end: Alignment.bottomCenter,
+                      colors: [Color(0xFF0D0D0D), Color(0xFF1A1A2E)],
+                    ),
+                  ),
+                  child: Center(
+                    child: Column(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        Icon(Icons.videocam,
+                            color: Colors.amber.withOpacity(0.4), size: 80),
+                        const SizedBox(height: 12),
+                        Text(
+                          'AI Detection Active',
+                          style: TextStyle(
+                              color: Colors.amber.withOpacity(0.6),
+                              fontSize: 18),
+                        ),
+                      ],
+                    ),
+                  ),
+                ),
               if (isLowLight)
                 Positioned(
                   top: 50,

@@ -12,15 +12,33 @@ class DetectionResult {
   });
 
   factory DetectionResult.fromJson(Map<String, dynamic> json) {
+    // Spring Boot (Jackson camelCase) → topPriorityAlert
+    // Python mock (snake_case)        → top_alert
+    // Fallback chain covers all cases
+    String alert =
+        json['topPriorityAlert'] as String? ??
+        json['top_alert'] as String? ??
+        json['topAlert'] as String? ??
+        json['alert'] as String? ??
+        'Object detected';
+
+    print('[DetectionResult] RAW JSON keys: ${json.keys.toList()}');
+    print('[DetectionResult] top_alert resolved to: "$alert"');
+
+    bool lowLight = 
+        json['lowLight'] as bool? ??
+        json['low_light'] as bool? ??
+        false;
+
     return DetectionResult(
-      topAlert: json['topAlert'] ?? '',
+      topAlert: alert,
       detections: (json['detections'] as List<dynamic>?)
               ?.map((e) => Detection.fromJson(e))
               .toList() ??
           [],
-      lowLight: json['lowLight'] ?? false,
+      lowLight: lowLight,
       timestamp: json['timestamp'] != null
-          ? DateTime.parse(json['timestamp'])
+          ? DateTime.parse(json['timestamp'] as String)
           : DateTime.now(),
     );
   }

@@ -97,4 +97,25 @@ public class DetectionController {
                 "dangerCount24h", count
         ));
     }
+
+    @PostMapping("/base64")
+    public ResponseEntity<?> detectBase64(
+        @RequestBody Map<String, String> body,
+        @RequestHeader(value = "Authorization", required = false) String authHeader) {
+        try {
+            String image = body.get("image");
+            if (image == null || image.isEmpty()) {
+                return ResponseEntity.badRequest()
+                    .body(Map.of("success", false, 
+                                 "error", "No image provided"));
+            }
+            // Forward to Python AI engine
+            String result = detectionService.detectBase64(image);
+            return ResponseEntity.ok(result);
+        } catch (Exception e) {
+            return ResponseEntity.status(500)
+                .body(Map.of("success", false, 
+                             "error", e.getMessage()));
+        }
+    }
 }

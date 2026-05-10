@@ -1,0 +1,2 @@
+CONFIDENCE_THRESHOLD = 0.35
+MODEL_NAME = "yolov8n.pt"

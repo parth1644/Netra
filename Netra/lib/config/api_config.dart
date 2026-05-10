@@ -1,7 +1,7 @@
 import 'package:flutter/foundation.dart';
 
 class ApiConfig {
-  static String baseUrl = kIsWeb ? 'http://127.0.0.1:8080' : 'http://10.0.2.2:8080'; // 10.0.2.2 is default for Android emulator
+  static String baseUrl = 'http://10.146.74.25:8080'; // Laptop IP
   
   static String get authRegister => '$baseUrl/api/auth/register';
   static String get health => '$baseUrl/api/health';
